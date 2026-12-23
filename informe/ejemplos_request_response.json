@@ -1,0 +1,524 @@
+{
+  "entorno": "H2 en memoria, API HTTP local",
+  "pruebas": [
+    {
+      "prueba": "01 · Crear álbum",
+      "metodo": "POST",
+      "ruta": "/api/albumes",
+      "request": {
+        "nombre": "Mundial 2026 - demostración",
+        "descripcion": "Sedes y selecciones",
+        "editorial": "Colección de prueba",
+        "fechaLanzamiento": "2026-05-01",
+        "totalLaminas": 6,
+        "imagenUrl": "/imagenes/mundial.jpg"
+      },
+      "estado": 201,
+      "response": {
+        "id": 1,
+        "nombre": "Mundial 2026 - demostración",
+        "descripcion": "Sedes y selecciones",
+        "editorial": "Colección de prueba",
+        "imagenUrl": "/imagenes/mundial.jpg",
+        "fechaLanzamiento": "2026-05-01",
+        "totalLaminas": 6,
+        "laminasRegistradas": 0,
+        "creadoEn": "2026-12-23T00:32:27.2468384",
+        "actualizadoEn": "2026-12-23T00:32:27.2468384"
+      }
+    },
+    {
+      "prueba": "02 · Listar álbumes",
+      "metodo": "GET",
+      "ruta": "/api/albumes",
+      "request": null,
+      "estado": 200,
+      "response": [
+        {
+          "id": 1,
+          "nombre": "Mundial 2026 - demostración",
+          "descripcion": "Sedes y selecciones",
+          "editorial": "Colección de prueba",
+          "imagenUrl": "/imagenes/mundial.jpg",
+          "fechaLanzamiento": "2026-05-01",
+          "totalLaminas": 6,
+          "laminasRegistradas": 0,
+          "creadoEn": "2026-12-23T00:32:27.246838",
+          "actualizadoEn": "2026-12-23T00:32:27.246838"
+        }
+      ]
+    },
+    {
+      "prueba": "03 · Buscar álbum",
+      "metodo": "GET",
+      "ruta": "/api/albumes/1",
+      "request": null,
+      "estado": 200,
+      "response": {
+        "id": 1,
+        "nombre": "Mundial 2026 - demostración",
+        "descripcion": "Sedes y selecciones",
+        "editorial": "Colección de prueba",
+        "imagenUrl": "/imagenes/mundial.jpg",
+        "fechaLanzamiento": "2026-05-01",
+        "totalLaminas": 6,
+        "laminasRegistradas": 0,
+        "creadoEn": "2026-12-23T00:32:27.246838",
+        "actualizadoEn": "2026-12-23T00:32:27.246838"
+      }
+    },
+    {
+      "prueba": "04 · Actualizar álbum",
+      "metodo": "PUT",
+      "ruta": "/api/albumes/1",
+      "request": {
+        "nombre": "Mundial 2026 - serie 1",
+        "descripcion": "Edición de prueba",
+        "editorial": "Colección de prueba",
+        "fechaLanzamiento": "2026-05-01",
+        "totalLaminas": 6,
+        "imagenUrl": "/imagenes/mundial.jpg"
+      },
+      "estado": 200,
+      "response": {
+        "id": 1,
+        "nombre": "Mundial 2026 - serie 1",
+        "descripcion": "Edición de prueba",
+        "editorial": "Colección de prueba",
+        "imagenUrl": "/imagenes/mundial.jpg",
+        "fechaLanzamiento": "2026-05-01",
+        "totalLaminas": 6,
+        "laminasRegistradas": 0,
+        "creadoEn": "2026-12-23T00:32:27.246838",
+        "actualizadoEn": "2026-12-23T00:32:27.4471661"
+      }
+    },
+    {
+      "prueba": "05 · Crear lámina JSON",
+      "metodo": "POST",
+      "ruta": "/api/albumes/1/laminas",
+      "request": {
+        "numero": 1,
+        "nombre": "México",
+        "tipo": "DORADA",
+        "cantidad": 1
+      },
+      "estado": 201,
+      "response": {
+        "id": 1,
+        "albumId": 1,
+        "numero": 1,
+        "nombre": "México",
+        "tipo": "DORADA",
+        "fotoUrl": null,
+        "cantidad": 1,
+        "repetidas": 0,
+        "estado": "OBTENIDA",
+        "creadoEn": "2026-12-23T00:32:27.5008794",
+        "actualizadoEn": "2026-12-23T00:32:27.5008794"
+      }
+    },
+    {
+      "prueba": "06 · Buscar lámina",
+      "metodo": "GET",
+      "ruta": "/api/albumes/1/laminas/1",
+      "request": null,
+      "estado": 200,
+      "response": {
+        "id": 1,
+        "albumId": 1,
+        "numero": 1,
+        "nombre": "México",
+        "tipo": "DORADA",
+        "fotoUrl": null,
+        "cantidad": 1,
+        "repetidas": 0,
+        "estado": "OBTENIDA",
+        "creadoEn": "2026-12-23T00:32:27.500879",
+        "actualizadoEn": "2026-12-23T00:32:27.500879"
+      }
+    },
+    {
+      "prueba": "07 · Actualizar cantidad JSON",
+      "metodo": "PUT",
+      "ruta": "/api/albumes/1/laminas/1",
+      "request": {
+        "numero": 1,
+        "nombre": "México",
+        "tipo": "DORADA",
+        "cantidad": 3
+      },
+      "estado": 200,
+      "response": {
+        "id": 1,
+        "albumId": 1,
+        "numero": 1,
+        "nombre": "México",
+        "tipo": "DORADA",
+        "fotoUrl": null,
+        "cantidad": 3,
+        "repetidas": 2,
+        "estado": "REPETIDA",
+        "creadoEn": "2026-12-23T00:32:27.500879",
+        "actualizadoEn": "2026-12-23T00:32:27.5474011"
+      }
+    },
+    {
+      "prueba": "08 · Cargar lote",
+      "metodo": "POST",
+      "ruta": "/api/albumes/1/laminas/lote",
+      "request": {
+        "laminas": [
+          {
+            "numero": 2,
+            "nombre": "Canadá",
+            "tipo": "ESPECIAL",
+            "cantidad": 0
+          },
+          {
+            "numero": 3,
+            "nombre": "Estados Unidos",
+            "tipo": "BRILLANTE",
+            "cantidad": 1
+          }
+        ]
+      },
+      "estado": 201,
+      "response": [
+        {
+          "id": 2,
+          "albumId": 1,
+          "numero": 2,
+          "nombre": "Canadá",
+          "tipo": "ESPECIAL",
+          "fotoUrl": null,
+          "cantidad": 0,
+          "repetidas": 0,
+          "estado": "FALTANTE",
+          "creadoEn": "2026-12-23T00:32:27.5861488",
+          "actualizadoEn": "2026-12-23T00:32:27.5861488"
+        },
+        {
+          "id": 3,
+          "albumId": 1,
+          "numero": 3,
+          "nombre": "Estados Unidos",
+          "tipo": "BRILLANTE",
+          "fotoUrl": null,
+          "cantidad": 1,
+          "repetidas": 0,
+          "estado": "OBTENIDA",
+          "creadoEn": "2026-12-23T00:32:27.5861488",
+          "actualizadoEn": "2026-12-23T00:32:27.5861488"
+        }
+      ]
+    },
+    {
+      "prueba": "09 · Crear con foto",
+      "metodo": "POST",
+      "ruta": "/api/albumes/1/laminas",
+      "request": {
+        "datos": {
+          "numero": 4,
+          "nombre": "Balón",
+          "tipo": "NORMAL",
+          "cantidad": 1
+        },
+        "foto": "Archivo PNG o JPG"
+      },
+      "estado": 201,
+      "response": {
+        "id": 4,
+        "albumId": 1,
+        "numero": 4,
+        "nombre": "Balón",
+        "tipo": "NORMAL",
+        "fotoUrl": "/api/fotos/a716e3a2-c053-4d7a-8ac5-2b26281463ca.png",
+        "cantidad": 1,
+        "repetidas": 0,
+        "estado": "OBTENIDA",
+        "creadoEn": "2026-12-23T00:32:27.6976057",
+        "actualizadoEn": "2026-12-23T00:32:27.6976057"
+      }
+    },
+    {
+      "prueba": "10 · Actualizar con foto",
+      "metodo": "PUT",
+      "ruta": "/api/albumes/1/laminas/4",
+      "request": {
+        "datos": {
+          "numero": 4,
+          "nombre": "Balón",
+          "tipo": "HOLOGRAFICA",
+          "cantidad": 1
+        },
+        "foto": "Archivo PNG o JPG"
+      },
+      "estado": 200,
+      "response": {
+        "id": 4,
+        "albumId": 1,
+        "numero": 4,
+        "nombre": "Balón",
+        "tipo": "HOLOGRAFICA",
+        "fotoUrl": "/api/fotos/ba9569d4-d0fd-4e92-9bf2-0618127736e9.png",
+        "cantidad": 1,
+        "repetidas": 0,
+        "estado": "OBTENIDA",
+        "creadoEn": "2026-12-23T00:32:27.697606",
+        "actualizadoEn": "2026-12-23T00:32:27.7401091"
+      }
+    },
+    {
+      "prueba": "11 · Reemplazar foto",
+      "metodo": "PUT",
+      "ruta": "/api/albumes/1/laminas/4/foto",
+      "request": {
+        "datos": null,
+        "foto": "Archivo PNG o JPG"
+      },
+      "estado": 200,
+      "response": {
+        "id": 4,
+        "albumId": 1,
+        "numero": 4,
+        "nombre": "Balón",
+        "tipo": "HOLOGRAFICA",
+        "fotoUrl": "/api/fotos/100d7b65-9eb1-446a-9203-a2aa34833828.png",
+        "cantidad": 1,
+        "repetidas": 0,
+        "estado": "OBTENIDA",
+        "creadoEn": "2026-12-23T00:32:27.697606",
+        "actualizadoEn": "2026-12-23T00:32:27.7690137"
+      }
+    },
+    {
+      "prueba": "12 · Descargar foto",
+      "metodo": "GET",
+      "ruta": "/api/fotos/100d7b65-9eb1-446a-9203-a2aa34833828.png",
+      "request": null,
+      "estado": 200,
+      "response": "Archivo de imagen"
+    },
+    {
+      "prueba": "13 · Listar láminas",
+      "metodo": "GET",
+      "ruta": "/api/albumes/1/laminas",
+      "request": null,
+      "estado": 200,
+      "response": [
+        {
+          "id": 1,
+          "albumId": 1,
+          "numero": 1,
+          "nombre": "México",
+          "tipo": "DORADA",
+          "fotoUrl": null,
+          "cantidad": 3,
+          "repetidas": 2,
+          "estado": "REPETIDA",
+          "creadoEn": "2026-12-23T00:32:27.500879",
+          "actualizadoEn": "2026-12-23T00:32:27.547401"
+        },
+        {
+          "id": 2,
+          "albumId": 1,
+          "numero": 2,
+          "nombre": "Canadá",
+          "tipo": "ESPECIAL",
+          "fotoUrl": null,
+          "cantidad": 0,
+          "repetidas": 0,
+          "estado": "FALTANTE",
+          "creadoEn": "2026-12-23T00:32:27.586149",
+          "actualizadoEn": "2026-12-23T00:32:27.586149"
+        },
+        {
+          "id": 3,
+          "albumId": 1,
+          "numero": 3,
+          "nombre": "Estados Unidos",
+          "tipo": "BRILLANTE",
+          "fotoUrl": null,
+          "cantidad": 1,
+          "repetidas": 0,
+          "estado": "OBTENIDA",
+          "creadoEn": "2026-12-23T00:32:27.586149",
+          "actualizadoEn": "2026-12-23T00:32:27.586149"
+        },
+        {
+          "id": 4,
+          "albumId": 1,
+          "numero": 4,
+          "nombre": "Balón",
+          "tipo": "HOLOGRAFICA",
+          "fotoUrl": "/api/fotos/100d7b65-9eb1-446a-9203-a2aa34833828.png",
+          "cantidad": 1,
+          "repetidas": 0,
+          "estado": "OBTENIDA",
+          "creadoEn": "2026-12-23T00:32:27.697606",
+          "actualizadoEn": "2026-12-23T00:32:27.769014"
+        }
+      ]
+    },
+    {
+      "prueba": "14 · Faltantes",
+      "metodo": "GET",
+      "ruta": "/api/albumes/1/laminas/faltantes",
+      "request": null,
+      "estado": 200,
+      "response": {
+        "albumId": 1,
+        "totalLaminas": 6,
+        "faltantesRegistradas": [
+          {
+            "id": 2,
+            "albumId": 1,
+            "numero": 2,
+            "nombre": "Canadá",
+            "tipo": "ESPECIAL",
+            "fotoUrl": null,
+            "cantidad": 0,
+            "repetidas": 0,
+            "estado": "FALTANTE",
+            "creadoEn": "2026-12-23T00:32:27.586149",
+            "actualizadoEn": "2026-12-23T00:32:27.586149"
+          }
+        ],
+        "numerosNoRegistrados": [
+          5,
+          6
+        ],
+        "totalFaltantes": 3
+      }
+    },
+    {
+      "prueba": "15 · Repetidos",
+      "metodo": "GET",
+      "ruta": "/api/albumes/1/laminas/repetidos",
+      "request": null,
+      "estado": 200,
+      "response": [
+        {
+          "id": 1,
+          "albumId": 1,
+          "numero": 1,
+          "nombre": "México",
+          "tipo": "DORADA",
+          "fotoUrl": null,
+          "cantidad": 3,
+          "repetidas": 2,
+          "estado": "REPETIDA",
+          "creadoEn": "2026-12-23T00:32:27.500879",
+          "actualizadoEn": "2026-12-23T00:32:27.547401"
+        }
+      ]
+    },
+    {
+      "prueba": "16 · Resumen",
+      "metodo": "GET",
+      "ruta": "/api/albumes/1/laminas/resumen",
+      "request": null,
+      "estado": 200,
+      "response": {
+        "albumId": 1,
+        "nombreAlbum": "Mundial 2026 - serie 1",
+        "totalLaminas": 6,
+        "laminasRegistradas": 4,
+        "obtenidasDistintas": 3,
+        "faltantesRegistradas": 1,
+        "numerosNoRegistrados": 2,
+        "totalFaltantes": 3,
+        "cantidadLaminasRepetidas": 1,
+        "totalCopiasExtra": 2,
+        "porcentajeCompletitud": 50.0
+      }
+    },
+    {
+      "prueba": "17 · Nombre vacío",
+      "metodo": "POST",
+      "ruta": "/api/albumes",
+      "request": {
+        "nombre": "",
+        "descripcion": "Sedes y selecciones",
+        "editorial": "Colección de prueba",
+        "fechaLanzamiento": "2026-05-01",
+        "totalLaminas": 6,
+        "imagenUrl": "/imagenes/mundial.jpg"
+      },
+      "estado": 400,
+      "response": {
+        "timestamp": "2026-12-23T00:32:27.8647021",
+        "estado": 400,
+        "error": "Error de validación",
+        "mensaje": "Revise los campos informados en 'detalles'.",
+        "detalles": {
+          "nombre": "El nombre del álbum es obligatorio"
+        }
+      }
+    },
+    {
+      "prueba": "18 · Número duplicado",
+      "metodo": "POST",
+      "ruta": "/api/albumes/1/laminas",
+      "request": {
+        "numero": 1,
+        "nombre": "México",
+        "tipo": "DORADA",
+        "cantidad": 1
+      },
+      "estado": 409,
+      "response": {
+        "timestamp": "2026-12-23T00:32:27.8834789",
+        "estado": 409,
+        "error": "Conflicto de integridad de datos",
+        "mensaje": "Ya existe la lámina número 1 en el álbum 'Mundial 2026 - serie 1'."
+      }
+    },
+    {
+      "prueba": "19 · Foto inválida",
+      "metodo": "PUT",
+      "ruta": "/api/albumes/1/laminas/4/foto",
+      "request": {
+        "datos": null,
+        "foto": "Archivo inválido"
+      },
+      "estado": 400,
+      "response": {
+        "timestamp": "2026-12-23T00:32:27.9023895",
+        "estado": 400,
+        "error": "Solicitud inválida",
+        "mensaje": "Se requiere un archivo JPG, JPEG o PNG válido."
+      }
+    },
+    {
+      "prueba": "20 · Número inexistente de registro",
+      "metodo": "GET",
+      "ruta": "/api/albumes/1/laminas/0",
+      "request": null,
+      "estado": 404,
+      "response": {
+        "timestamp": "2026-12-23T00:32:27.9147152",
+        "estado": 404,
+        "error": "Recurso no encontrado",
+        "mensaje": "No existe la lámina con ID 0 en el álbum 1."
+      }
+    },
+    {
+      "prueba": "21 · Eliminar lámina",
+      "metodo": "DELETE",
+      "ruta": "/api/albumes/1/laminas/1",
+      "request": null,
+      "estado": 204,
+      "response": null
+    },
+    {
+      "prueba": "22 · Eliminar álbum y sus láminas",
+      "metodo": "DELETE",
+      "ruta": "/api/albumes/1",
+      "request": null,
+      "estado": 204,
+      "response": null
+    }
+  ]
+}

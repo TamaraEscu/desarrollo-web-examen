@@ -14,14 +14,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Servicio transaccional para la gestion CRUD de albumes (slice vertical de referencia de Parte A).
- * Parte B puede inyectar este servicio y reutilizar {@link #buscarEntidad(Long)} desde LaminaService.
+ * Servicio transaccional para la gestion CRUD de albumes.
+ * LaminaService reutiliza {@link #buscarEntidad(Long)} desde LaminaService.
  */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AlbumService {
 
+    private final AuditoriaService auditoria;
+    private final FotoService fotos;
     private final AlbumRepository albumRepository;
     private final LaminaRepository laminaRepository;
 
@@ -38,7 +40,7 @@ public class AlbumService {
 
     /**
      * Obtiene la entidad JPA del album o lanza 404 si no existe.
-     * Metodo publico reutilizable por Parte B (LaminaService).
+     * Comprueba la existencia del álbum antes de operar con sus láminas.
      */
     public Album buscarEntidad(Long id) {
         return albumRepository.findById(id)
@@ -55,7 +57,9 @@ public class AlbumService {
         Album album = new Album();
         aplicarDatos(album, datos, nombreLimpio);
         Album guardado = albumRepository.saveAndFlush(album);
-        return aRespuesta(guardado);
+        var respuesta = aRespuesta(guardado);
+        auditoria.album(null, respuesta);
+        return respuesta;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -74,15 +78,25 @@ public class AlbumService {
                                     + " porque ya existe la lámina número " + ultima.getNumero() + ".");
                 });
 
+        var antes = aRespuesta(existente);
         aplicarDatos(existente, datos, nombreLimpio);
         Album actualizado = albumRepository.saveAndFlush(existente);
-        return aRespuesta(actualizado);
+        var respuesta = aRespuesta(actualizado);
+        auditoria.album(antes, respuesta);
+        return respuesta;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void eliminar(Long id) {
         Album existente = buscarEntidad(id);
-        laminaRepository.deleteByAlbum_Id(id);
+        var laminas = laminaRepository.findByAlbum_IdOrderByNumeroAsc(id);
+        var antes = aRespuesta(existente);
+        laminas.forEach(lamina -> {
+            auditoria.lamina(LaminaService.aRespuesta(lamina), null);
+            fotos.retirar(lamina.getFotoUrl());
+        });
+        auditoria.album(antes, null);
+        laminaRepository.deleteAll(laminas);
         albumRepository.delete(existente);
     }
 

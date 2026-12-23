@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * Controlador REST para operaciones CRUD sobre albumes ({@code /api/albumes}).
- * Patron de referencia para la implementacion de {@code LaminaController} en Parte B.
+ * Las láminas asociadas se gestionan desde {@code LaminaController}.
  */
 @RestController
 @RequestMapping("/api/albumes")

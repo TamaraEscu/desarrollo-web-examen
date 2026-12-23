@@ -26,7 +26,7 @@ import java.time.LocalDateTime;
  * Entidad JPA que representa una lamina perteneciente a un album (tabla {@code laminas}).
  * Regla de cantidad: {@code 0} = faltante, {@code 1} = obtenida sin repetir,
  * {@code >= 2} = repetida (con {@code repetidas = cantidad - 1}).
- * El campo {@code fotoUrl} es opcional (permite URL/ruta o posterior extension multipart en Parte B).
+ * El campo {@code fotoUrl} es opcional (URL externa o ruta de una foto subida por multipart).
  */
 @Entity
 @Table(

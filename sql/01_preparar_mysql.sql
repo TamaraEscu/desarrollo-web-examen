@@ -41,3 +41,16 @@ CREATE TABLE IF NOT EXISTS laminas (
     CONSTRAINT chk_lamina_numero CHECK (numero >= 1),
     CONSTRAINT chk_lamina_cantidad CHECK (cantidad >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Sin claves foráneas para preservar la trazabilidad tras un borrado.
+CREATE TABLE IF NOT EXISTS auditoria (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    entidad VARCHAR(12) NOT NULL,
+    registro_id BIGINT NOT NULL,
+    album_id BIGINT NOT NULL,
+    operacion VARCHAR(12) NOT NULL,
+    anterior TEXT,
+    nuevo TEXT,
+    fecha DATETIME(6) NOT NULL,
+    INDEX idx_auditoria_album (album_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

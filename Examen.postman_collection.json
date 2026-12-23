@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Examen IPSS · Álbumes y láminas",
+    "name": "IPSS · Mundial 2026",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Ejecuta en orden sobre una base de pruebas. Las solicitudes de creación guardan los ID. La última carpeta elimina la lámina y el álbum con todas sus láminas. Verifica los ID antes de eliminar manualmente."
+    "description": "Ejecutar en orden. Seleccionar los archivos en 09–11 y 19. Revisar los ID antes de borrar."
   },
   "variable": [
     {
@@ -19,6 +19,16 @@
       "key": "laminaId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "laminaFotoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "nombreFoto",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -26,15 +36,9 @@
       "name": "Álbumes",
       "item": [
         {
-          "name": "Crear álbum",
+          "name": "01 · Crear álbum",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
             "url": {
               "raw": "{{baseUrl}}/api/albumes",
               "host": [
@@ -45,9 +49,15 @@
                 "albumes"
               ]
             },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Fauna chilena {{$guid}}\",\n  \"descripcion\": \"Animales de Chile\",\n  \"editorial\": \"Austral\",\n  \"imagenUrl\": \"/imagenes/fauna.jpg\",\n  \"fechaLanzamiento\": \"2024-03-01\",\n  \"totalLaminas\": 10\n}",
+              "raw": "{\n  \"nombre\": \"Mundial 2026 - {{$guid}}\",\n  \"descripcion\": \"Sedes y selecciones\",\n  \"editorial\": \"Colección de prueba\",\n  \"fechaLanzamiento\": \"2026-05-01\",\n  \"totalLaminas\": 6,\n  \"imagenUrl\": \"/imagenes/mundial.jpg\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -57,11 +67,23 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"albumId\");",
+                  "pm.collectionVariables.unset(\"laminaId\");",
+                  "pm.collectionVariables.unset(\"laminaFotoId\");",
+                  "pm.collectionVariables.unset(\"nombreFoto\");"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
                   "if (pm.response.code === 201) pm.collectionVariables.set(\"albumId\", String(pm.response.json().id));"
                 ]
               }
@@ -69,10 +91,9 @@
           ]
         },
         {
-          "name": "Listar álbumes",
+          "name": "02 · Listar álbumes",
           "request": {
             "method": "GET",
-            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/albumes",
               "host": [
@@ -82,7 +103,8 @@
                 "api",
                 "albumes"
               ]
-            }
+            },
+            "header": []
           },
           "event": [
             {
@@ -90,51 +112,16 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Buscar álbum",
+          "name": "03 · Buscar álbum",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "albumes",
-                "{{albumId}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Actualizar álbum",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
             "url": {
               "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
               "host": [
@@ -146,9 +133,44 @@
                 "{{albumId}}"
               ]
             },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 · Actualizar álbum",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Fauna austral {{albumId}}\",\n  \"descripcion\": \"Animales de Chile\",\n  \"editorial\": \"Austral\",\n  \"imagenUrl\": \"/imagenes/fauna.jpg\",\n  \"fechaLanzamiento\": \"2024-03-01\",\n  \"totalLaminas\": 12\n}",
+              "raw": "{\n  \"nombre\": \"Mundial 2026 - serie {{albumId}}\",\n  \"descripcion\": \"Edición de prueba\",\n  \"editorial\": \"Colección de prueba\",\n  \"fechaLanzamiento\": \"2026-05-01\",\n  \"totalLaminas\": 6,\n  \"imagenUrl\": \"/imagenes/mundial.jpg\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -162,7 +184,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -171,18 +193,12 @@
       ]
     },
     {
-      "name": "Láminas",
+      "name": "Láminas y fotos",
       "item": [
         {
-          "name": "Crear lámina",
+          "name": "05 · Crear lámina JSON",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
             "url": {
               "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas",
               "host": [
@@ -195,9 +211,101 @@
                 "laminas"
               ]
             },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"Pudú\",\n  \"tipo\": \"NORMAL\",\n  \"fotoUrl\": \"/imagenes/1.jpg\",\n  \"cantidad\": 1\n}",
+              "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"México\",\n  \"tipo\": \"DORADA\",\n  \"cantidad\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"laminaId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"laminaId\", String(pm.response.json().id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 · Buscar lámina",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas",
+                "{{laminaId}}"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 · Actualizar cantidad JSON",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas",
+                "{{laminaId}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"México\",\n  \"tipo\": \"DORADA\",\n  \"cantidad\": 3\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -211,23 +319,16 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 201\", function () { pm.response.to.have.status(201); });",
-                  "if (pm.response.code === 201) pm.collectionVariables.set(\"laminaId\", String(pm.response.json().id));"
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Cargar láminas en lote",
+          "name": "08 · Cargar lote",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
             "url": {
               "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/lote",
               "host": [
@@ -241,9 +342,15 @@
                 "lote"
               ]
             },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"laminas\": [\n    {\n      \"numero\": 2,\n      \"nombre\": \"Cóndor\",\n      \"tipo\": \"DORADA\",\n      \"fotoUrl\": \"/imagenes/2.jpg\",\n      \"cantidad\": 0\n    },\n    {\n      \"numero\": 3,\n      \"nombre\": \"Huemul\",\n      \"tipo\": \"ESPECIAL\",\n      \"fotoUrl\": \"/imagenes/3.jpg\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"laminas\": [\n    {\n      \"numero\": 2,\n      \"nombre\": \"Canadá\",\n      \"tipo\": \"ESPECIAL\",\n      \"cantidad\": 0\n    },\n    {\n      \"numero\": 3,\n      \"nombre\": \"Estados Unidos\",\n      \"tipo\": \"BRILLANTE\",\n      \"cantidad\": 1\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -257,17 +364,16 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 201\", function () { pm.response.to.have.status(201); });"
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Listar láminas",
+          "name": "09 · Crear con foto",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
             "url": {
               "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas",
               "host": [
@@ -279,27 +385,55 @@
                 "{{albumId}}",
                 "laminas"
               ]
-            }
+            },
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "datos",
+                  "type": "text",
+                  "value": "{\n  \"numero\": 4,\n  \"nombre\": \"Balón\",\n  \"tipo\": \"NORMAL\",\n  \"cantidad\": 1\n}",
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Selecciona una imagen JPG o PNG en foto. Si hay una parte datos, su Content Type debe ser application/json."
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"laminaFotoId\");",
+                  "pm.collectionVariables.unset(\"nombreFoto\");"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"laminaFotoId\", String(pm.response.json().id));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Buscar lámina",
+          "name": "10 · Actualizar con foto",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "PUT",
             "url": {
-              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}",
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaFotoId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -308,8 +442,276 @@
                 "albumes",
                 "{{albumId}}",
                 "laminas",
-                "{{laminaId}}"
+                "{{laminaFotoId}}"
               ]
+            },
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "datos",
+                  "type": "text",
+                  "value": "{\n  \"numero\": 4,\n  \"nombre\": \"Balón\",\n  \"tipo\": \"HOLOGRAFICA\",\n  \"cantidad\": 1\n}",
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Selecciona una imagen JPG o PNG en foto. Si hay una parte datos, su Content Type debe ser application/json."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"nombreFoto\", pm.response.json().fotoUrl.split(\"/\").pop());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 · Reemplazar foto",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaFotoId}}/foto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas",
+                "{{laminaFotoId}}",
+                "foto"
+              ]
+            },
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Selecciona una imagen JPG o PNG en foto. Si hay una parte datos, su Content Type debe ser application/json."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"nombreFoto\", pm.response.json().fotoUrl.split(\"/\").pop());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 · Descargar foto",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/fotos/{{nombreFoto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fotos",
+                "{{nombreFoto}}"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Consultas",
+      "item": [
+        {
+          "name": "13 · Listar láminas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 · Faltantes",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/faltantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas",
+                "faltantes"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 · Repetidos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/repetidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas",
+                "repetidos"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 · Resumen",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas",
+                "resumen"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Avance y repetidas\", () => { const r=pm.response.json(); pm.expect(r.totalFaltantes).to.eql(3); pm.expect(r.totalCopiasExtra).to.eql(2); pm.expect(r.porcentajeCompletitud).to.eql(50); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validaciones",
+      "item": [
+        {
+          "name": "17 · Nombre vacío",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"descripcion\": \"Sedes y selecciones\",\n  \"editorial\": \"Colección de prueba\",\n  \"fechaLanzamiento\": \"2026-05-01\",\n  \"totalLaminas\": 6,\n  \"imagenUrl\": \"/imagenes/mundial.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "event": [
@@ -318,22 +720,139 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Actualizar lámina",
+          "name": "18 · Número duplicado",
           "request": {
-            "method": "PUT",
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas"
+              ]
+            },
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"México\",\n  \"tipo\": \"DORADA\",\n  \"cantidad\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 · Foto inválida",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaFotoId}}/foto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas",
+                "{{laminaFotoId}}",
+                "foto"
+              ]
+            },
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Selecciona informe/fotos/invalida.txt en foto."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 · Número inexistente de registro",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "albumes",
+                "{{albumId}}",
+                "laminas",
+                "0"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eliminar solo datos de esta ejecución",
+      "item": [
+        {
+          "name": "21 · Eliminar lámina",
+          "request": {
+            "method": "DELETE",
             "url": {
               "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}",
               "host": [
@@ -347,162 +866,33 @@
                 "{{laminaId}}"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"numero\": 1,\n  \"nombre\": \"Pudú\",\n  \"tipo\": \"NORMAL\",\n  \"fotoUrl\": \"/imagenes/1.jpg\",\n  \"cantidad\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            "header": []
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"albumId\") || pm.variables.get(\"albumId\") !== pm.collectionVariables.get(\"albumId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Consultar faltantes",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/faltantes",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "albumes",
-                "{{albumId}}",
-                "laminas",
-                "faltantes"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Consultar repetidos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/repetidos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "albumes",
-                "{{albumId}}",
-                "laminas",
-                "repetidos"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Consultar resumen",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/resumen",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "albumes",
-                "{{albumId}}",
-                "laminas",
-                "resumen"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Estado 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Eliminación",
-      "item": [
-        {
-          "name": "Eliminar lámina",
+          "name": "22 · Eliminar álbum y sus láminas",
           "request": {
             "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/albumes/{{albumId}}/laminas/{{laminaId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "albumes",
-                "{{albumId}}",
-                "laminas",
-                "{{laminaId}}"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Estado 204\", function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Eliminar álbum y sus láminas",
-          "request": {
-            "method": "DELETE",
-            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/albumes/{{albumId}}",
               "host": [
@@ -513,15 +903,25 @@
                 "albumes",
                 "{{albumId}}"
               ]
-            }
+            },
+            "header": []
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"albumId\") || pm.variables.get(\"albumId\") !== pm.collectionVariables.get(\"albumId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Estado 204\", function () { pm.response.to.have.status(204); });"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }

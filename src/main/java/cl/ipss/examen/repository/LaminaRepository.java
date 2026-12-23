@@ -9,7 +9,7 @@ import java.util.Optional;
 
 /**
  * Repositorio JPA para la entidad {@link Lamina}.
- * Incluye las consultas derivadas necesarias para que Parte B implemente CRUD,
+ * Incluye las consultas derivadas necesarias para las operaciones CRUD,
  * carga por lote, faltantes, repetidas y resumen sin modificar el modelo.
  */
 @Repository

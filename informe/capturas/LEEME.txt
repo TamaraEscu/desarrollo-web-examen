@@ -1,0 +1,1 @@
+Guarda aquí 01.png a 22.png, Maven.png y WB01.png a WB04.png siguiendo ../GUIA.md.

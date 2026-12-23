@@ -25,7 +25,7 @@ import java.util.Map;
 /**
  * Manejador global de excepciones REST que garantiza respuestas JSON consistentes
  * con mensajes claros en espanol para validaciones, tipos invalidos, conflictos y 404.
- * Reutilizable tanto por Parte A (Album) como por Parte B (Lamina).
+ * Gestiona errores de álbumes, láminas y fotografías.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -150,6 +150,24 @@ public class GlobalExceptionHandler {
                 "Conflicto de integridad de datos",
                 mensaje,
                 null);
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponseDTO> fotoGrande() {
+        return construirRespuesta(HttpStatus.valueOf(413), "Archivo demasiado grande",
+                "El máximo por foto es 5 MB.", null);
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+    public ResponseEntity<ErrorResponseDTO> parteAusente() {
+        return construirRespuesta(HttpStatus.BAD_REQUEST, "Formulario incompleto",
+                "Revise los campos datos y foto.", null);
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponseDTO> formato() {
+        return construirRespuesta(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Formato incorrecto",
+                "Envíe datos como application/json.", null);
     }
 
     @ExceptionHandler(Exception.class)

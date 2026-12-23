@@ -1,0 +1,113 @@
+{
+  "albumId": 1,
+  "pruebas": [
+    {
+      "prueba": "01 · Crear álbum",
+      "estado": 201
+    },
+    {
+      "prueba": "02 · Listar álbumes",
+      "estado": 200
+    },
+    {
+      "prueba": "03 · Buscar álbum",
+      "estado": 200
+    },
+    {
+      "prueba": "04 · Actualizar álbum",
+      "estado": 200
+    },
+    {
+      "prueba": "05 · Crear lámina JSON",
+      "estado": 201
+    },
+    {
+      "prueba": "06 · Buscar lámina",
+      "estado": 200
+    },
+    {
+      "prueba": "07 · Actualizar cantidad JSON",
+      "estado": 200
+    },
+    {
+      "prueba": "08 · Cargar lote",
+      "estado": 201
+    },
+    {
+      "prueba": "09 · Crear con foto",
+      "estado": 201
+    },
+    {
+      "prueba": "10 · Actualizar con foto",
+      "estado": 200
+    },
+    {
+      "prueba": "11 · Reemplazar foto",
+      "estado": 200
+    },
+    {
+      "prueba": "12 · Descargar foto",
+      "estado": 200
+    },
+    {
+      "prueba": "13 · Listar láminas",
+      "estado": 200
+    },
+    {
+      "prueba": "14 · Faltantes",
+      "estado": 200
+    },
+    {
+      "prueba": "15 · Repetidos",
+      "estado": 200
+    },
+    {
+      "prueba": "16 · Resumen",
+      "estado": 200
+    },
+    {
+      "prueba": "17 · Nombre vacío",
+      "estado": 400
+    },
+    {
+      "prueba": "18 · Número duplicado",
+      "estado": 409
+    },
+    {
+      "prueba": "19 · Foto inválida",
+      "estado": 400
+    },
+    {
+      "prueba": "20 · Número inexistente de registro",
+      "estado": 404
+    },
+    {
+      "prueba": "21 · Eliminar lámina",
+      "estado": 204
+    },
+    {
+      "prueba": "22 · Eliminar álbum y sus láminas",
+      "estado": 204
+    }
+  ],
+  "motor": "MySQL 8.0.46",
+  "base": "albumes_db",
+  "metodo": "HTTP local con perfil local y verificación SQL por JDBC",
+  "auditoria": {
+    "ALBUM": {
+      "CREAR": 1,
+      "ACTUALIZAR": 1,
+      "ELIMINAR": 1
+    },
+    "LAMINA": {
+      "CREAR": 4,
+      "ACTUALIZAR": 3,
+      "ELIMINAR": 4
+    }
+  },
+  "filasConEstadosValidos": 14,
+  "despuesDelBorrado": {
+    "albumesDelCaso": 0,
+    "laminasDelCaso": 0
+  }
+}

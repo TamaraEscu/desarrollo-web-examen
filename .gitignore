@@ -35,6 +35,7 @@ build/
 
 ### Configuracion local y secretos ###
 .env
+pass-mysql.txt
 .env.*
 *.local.properties
 application-local.properties
@@ -47,3 +48,5 @@ uploads/
 *.mv.db
 *.trace.db
 __pycache__/
+
+pass-mysql.txt

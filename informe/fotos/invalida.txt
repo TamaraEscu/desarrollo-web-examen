@@ -1,0 +1,1 @@
+Este archivo sirve para probar el rechazo de una foto inválida.

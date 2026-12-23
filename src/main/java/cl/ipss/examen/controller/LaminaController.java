@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
 import java.net.URI;
 import java.util.List;
 
@@ -60,7 +62,7 @@ public class LaminaController {
         return ResponseEntity.ok(laminaService.buscar(albumId, id));
     }
 
-    @PostMapping
+    @PostMapping(consumes = "application/json")
     public ResponseEntity<LaminaResponseDTO> crear(
             @PathVariable Long albumId,
             @Valid @RequestBody LaminaRequestDTO datos) {
@@ -78,12 +80,35 @@ public class LaminaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(creadas);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = "application/json")
     public ResponseEntity<LaminaResponseDTO> actualizar(
             @PathVariable Long albumId,
             @PathVariable Long id,
             @Valid @RequestBody LaminaRequestDTO datos) {
         return ResponseEntity.ok(laminaService.actualizar(albumId, id, datos));
+    }
+
+    @PostMapping(consumes = "multipart/form-data")
+    public ResponseEntity<LaminaResponseDTO> crearConFoto(
+            @PathVariable Long albumId, @Valid @RequestPart("datos") LaminaRequestDTO datos,
+            @RequestPart(value = "foto", required = false) MultipartFile foto) {
+        var creada = laminaService.crear(albumId, datos, foto);
+        return ResponseEntity.created(URI.create("/api/albumes/" + albumId + "/laminas/" + creada.id()))
+                .body(creada);
+    }
+
+    @PutMapping(value = "/{id}", consumes = "multipart/form-data")
+    public LaminaResponseDTO actualizarConFoto(
+            @PathVariable Long albumId, @PathVariable Long id,
+            @Valid @RequestPart("datos") LaminaRequestDTO datos,
+            @RequestPart(value = "foto", required = false) MultipartFile foto) {
+        return laminaService.actualizar(albumId, id, datos, foto);
+    }
+
+    @PutMapping(value = "/{id}/foto", consumes = "multipart/form-data")
+    public LaminaResponseDTO subirFoto(@PathVariable Long albumId, @PathVariable Long id,
+                                      @RequestPart("foto") MultipartFile foto) {
+        return laminaService.subirFoto(albumId, id, foto);
     }
 
     @DeleteMapping("/{id}")

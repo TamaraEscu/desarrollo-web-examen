@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.web.multipart.MultipartFile;
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,12 +36,14 @@ public class LaminaService {
 
     private final LaminaRepository laminaRepository;
     private final AlbumService albumService;
+    private final AuditoriaService auditoria;
+    private final FotoService fotos;
 
     public List<LaminaResponseDTO> listar(Long albumId) {
         albumService.buscarEntidad(albumId);
         return laminaRepository.findByAlbum_IdOrderByNumeroAsc(albumId)
                 .stream()
-                .map(this::aRespuesta)
+                .map(LaminaService::aRespuesta)
                 .toList();
     }
 
@@ -50,6 +54,11 @@ public class LaminaService {
 
     @Transactional(rollbackFor = Exception.class)
     public LaminaResponseDTO crear(Long albumId, LaminaRequestDTO datos) {
+        return crear(albumId, datos, null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public LaminaResponseDTO crear(Long albumId, LaminaRequestDTO datos, MultipartFile foto) {
         Album album = albumService.buscarEntidad(albumId);
         validarNumeroEnRango(album, datos.getNumero());
 
@@ -61,8 +70,14 @@ public class LaminaService {
 
         Lamina lamina = new Lamina();
         lamina.setAlbum(album);
-        aplicarDatos(lamina, datos);
-        return aRespuesta(laminaRepository.saveAndFlush(lamina));
+        aplicarDatos(lamina, datos, foto);
+        return guardarConHistorial(lamina, null);
+    }
+
+    private LaminaResponseDTO guardarConHistorial(Lamina lamina, LaminaResponseDTO antes) {
+        var respuesta = aRespuesta(laminaRepository.saveAndFlush(lamina));
+        auditoria.lamina(antes, respuesta);
+        return respuesta;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -87,18 +102,22 @@ public class LaminaService {
 
             Lamina lamina = new Lamina();
             lamina.setAlbum(album);
-            aplicarDatos(lamina, item);
+            aplicarDatos(lamina, item, null);
             nuevas.add(lamina);
         }
 
-        return laminaRepository.saveAllAndFlush(nuevas)
-                .stream()
-                .map(this::aRespuesta)
-                .toList();
+        var creadas = laminaRepository.saveAllAndFlush(nuevas).stream().map(LaminaService::aRespuesta).toList();
+        creadas.forEach(dto -> auditoria.lamina(null, dto));
+        return creadas;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public LaminaResponseDTO actualizar(Long albumId, Long id, LaminaRequestDTO datos) {
+        return actualizar(albumId, id, datos, null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public LaminaResponseDTO actualizar(Long albumId, Long id, LaminaRequestDTO datos, MultipartFile foto) {
         Album album = albumService.buscarEntidad(albumId);
         Lamina existente = buscarEntidad(albumId, id);
         validarNumeroEnRango(album, datos.getNumero());
@@ -109,14 +128,17 @@ public class LaminaService {
                             + " en el álbum '" + album.getNombre() + "'.");
         }
 
-        aplicarDatos(existente, datos);
-        return aRespuesta(laminaRepository.saveAndFlush(existente));
+        var antes = aRespuesta(existente);
+        aplicarDatos(existente, datos, foto);
+        return guardarConHistorial(existente, antes);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void eliminar(Long albumId, Long id) {
         albumService.buscarEntidad(albumId);
         Lamina existente = buscarEntidad(albumId, id);
+        auditoria.lamina(aRespuesta(existente), null);
+        fotos.retirar(existente.getFotoUrl());
         laminaRepository.delete(existente);
     }
 
@@ -150,7 +172,7 @@ public class LaminaService {
         albumService.buscarEntidad(albumId);
         return laminaRepository.findByAlbum_IdAndCantidadGreaterThanOrderByNumeroAsc(albumId, 1)
                 .stream()
-                .map(this::aRespuesta)
+                .map(LaminaService::aRespuesta)
                 .toList();
     }
 
@@ -223,11 +245,24 @@ public class LaminaService {
         return faltantes;
     }
 
-    private void aplicarDatos(Lamina destino, LaminaRequestDTO origen) {
+    @Transactional
+    public LaminaResponseDTO subirFoto(Long albumId, Long id, MultipartFile foto) {
+        Lamina lamina = buscarEntidad(albumId, id);
+        var antes = aRespuesta(lamina);
+        fotos.retirar(lamina.getFotoUrl());
+        lamina.setFotoUrl(fotos.guardar(foto));
+        return guardarConHistorial(lamina, antes);
+    }
+
+    private void aplicarDatos(Lamina destino, LaminaRequestDTO origen, MultipartFile foto) {
         destino.setNumero(origen.getNumero());
         destino.setNombre(origen.getNombre().strip());
         destino.setTipo(origen.getTipo());
-        destino.setFotoUrl(normalizarOpcional(origen.getFotoUrl()));
+        String url = normalizarOpcional(origen.getFotoUrl());
+        fotos.validarUrl(url, destino.getFotoUrl());
+        if (foto != null) url = fotos.guardar(foto);
+        if (!Objects.equals(url, destino.getFotoUrl())) fotos.retirar(destino.getFotoUrl());
+        destino.setFotoUrl(url);
         destino.setCantidad(origen.getCantidad());
     }
 
@@ -238,7 +273,7 @@ public class LaminaService {
         return valor.strip();
     }
 
-    private LaminaResponseDTO aRespuesta(Lamina lamina) {
+    static LaminaResponseDTO aRespuesta(Lamina lamina) {
         int cantidad = lamina.getCantidad();
         int repetidas = Math.max(cantidad - 1, 0);
         String estado;

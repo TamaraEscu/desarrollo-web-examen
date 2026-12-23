@@ -15,6 +15,12 @@ import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.http.HttpMethod;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import javax.imageio.ImageIO;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import java.time.LocalDate;
 
 import static org.hamcrest.Matchers.contains;
@@ -47,7 +53,121 @@ class LaminaApiIntegrationTest {
     @Autowired
     private LaminaRepository laminaRepository;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     private Album album;
+
+    @Test
+    void auditaAlbumLoteActualizacionYBorradoEnCascada() throws Exception {
+        String base = "/api/albumes";
+        String datos = """
+                {"nombre":"Historial","fechaLanzamiento":"2020-01-01","totalLaminas":4}
+                """;
+        var alta = mockMvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content(datos))
+                .andExpect(status().isCreated()).andReturn();
+        long id = objectMapper.readTree(alta.getResponse().getContentAsByteArray()).get("id").asLong();
+        String ruta = base + "/" + id;
+        mockMvc.perform(put(ruta).contentType(MediaType.APPLICATION_JSON)
+                .content(datos.replace("Historial", "Nueva edición"))).andExpect(status().isOk());
+        String lote = """
+                {"laminas":[{"numero":1,"nombre":"A","tipo":"NORMAL","cantidad":1},
+                            {"numero":2,"nombre":"B","tipo":"DORADA","cantidad":0}]}
+                """;
+        mockMvc.perform(post(ruta + "/laminas/lote").contentType(MediaType.APPLICATION_JSON).content(lote))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post(ruta + "/laminas/lote").contentType(MediaType.APPLICATION_JSON).content(lote))
+                .andExpect(status().isConflict());
+        mockMvc.perform(delete(ruta)).andExpect(status().isNoContent());
+        var filas = jdbc.queryForList("SELECT * FROM auditoria WHERE album_id = ? ORDER BY id", id);
+        assertEquals(7, filas.size());
+        assertEquals("CREAR", filas.get(0).get("operacion"));
+        assertEquals("ACTUALIZAR", filas.get(1).get("operacion"));
+        assertEquals("Historial", objectMapper.readTree((String) filas.get(1).get("anterior")).get("nombre").asString());
+        assertEquals("Nueva edición", objectMapper.readTree((String) filas.get(1).get("nuevo")).get("nombre").asString());
+        for (int i = 2; i < 6; i++) {
+            assertEquals("LAMINA", filas.get(i).get("entidad"));
+            assertEquals(i < 4 ? "CREAR" : "ELIMINAR", filas.get(i).get("operacion"));
+        }
+        assertEquals("ALBUM", filas.get(6).get("entidad"));
+        assertEquals("ELIMINAR", filas.get(6).get("operacion"));
+        org.junit.jupiter.api.Assertions.assertNull(filas.get(6).get("nuevo"));
+    }
+
+    @Test
+    void revierteHistorialAlCancelarLaTransaccion() {
+        var transaccion = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        String consulta = "SELECT COUNT(*) FROM auditoria WHERE album_id = ?";
+        transaccion.executeWithoutResult(tx -> {
+            albumService.eliminar(album.getId());
+            assertEquals(1, jdbc.queryForObject(consulta, Integer.class, album.getId()));
+            tx.setRollbackOnly();
+        });
+        assertEquals(0, jdbc.queryForObject(consulta, Integer.class, album.getId()));
+        org.junit.jupiter.api.Assertions.assertTrue(albumRepository.existsById(album.getId()));
+    }
+
+    @Autowired
+    private org.springframework.transaction.PlatformTransactionManager transactionManager;
+    @Autowired
+    private cl.ipss.examen.service.AlbumService albumService;
+
+    @Test
+    void cicloDeFotosYDescarga() throws Exception {
+        String ruta = "/api/albumes/" + album.getId() + "/laminas";
+        var datos = new MockMultipartFile("datos", "", "application/json",
+                """
+                {"numero":1,"nombre":"Balón","tipo":"NORMAL","cantidad":1}
+                """.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        var bytes = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "png", bytes);
+        var foto = new MockMultipartFile("foto", "balon.png", "image/png", bytes.toByteArray());
+        var creada = mockMvc.perform(multipart(ruta).file(datos).file(foto))
+                .andExpect(status().isCreated()).andReturn();
+        var json = objectMapper.readTree(creada.getResponse().getContentAsByteArray());
+        String url = json.get("fotoUrl").asString();
+        String recurso = ruta + "/" + json.get("id").asLong();
+        mockMvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().bytes(bytes.toByteArray()));
+        var cambio = mockMvc.perform(multipart(HttpMethod.PUT, recurso).file(datos).file(foto))
+                .andExpect(status().isOk()).andReturn();
+        mockMvc.perform(get(url)).andExpect(status().isNotFound());
+        String anterior = objectMapper.readTree(cambio.getResponse().getContentAsByteArray()).get("fotoUrl").asString();
+        bytes.reset();
+        ImageIO.write(new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "jpg", bytes);
+        var jpg = new MockMultipartFile("foto", "foto.jpeg", "image/jpeg", bytes.toByteArray());
+        var resultado = mockMvc.perform(multipart(HttpMethod.PUT, recurso + "/foto").file(jpg))
+                .andExpect(status().isOk()).andReturn();
+        mockMvc.perform(get(anterior)).andExpect(status().isNotFound());
+        String ultima = objectMapper.readTree(resultado.getResponse().getContentAsByteArray()).get("fotoUrl").asString();
+        mockMvc.perform(get(ultima)).andExpect(status().isOk());
+        mockMvc.perform(delete(recurso)).andExpect(status().isNoContent());
+        mockMvc.perform(get(ultima)).andExpect(status().isNotFound());
+        var operaciones = jdbc.queryForList(
+                "SELECT operacion FROM auditoria WHERE album_id = ? ORDER BY id", String.class, album.getId());
+        assertEquals(java.util.List.of("CREAR", "ACTUALIZAR", "ACTUALIZAR", "ELIMINAR"), operaciones);
+    }
+
+    @Test
+    void rechazaFotosFalsasYFormulariosIncompletos() throws Exception {
+        String ruta = "/api/albumes/" + album.getId() + "/laminas";
+        var datos = new MockMultipartFile("datos", "", "application/json",
+                """
+                {"numero":1,"nombre":"Estadio","tipo":"NORMAL","cantidad":1}
+                """.getBytes());
+        var falsa = new MockMultipartFile("foto", "foto.png", "image/png", new byte[]{1, 2});
+        mockMvc.perform(multipart(ruta).file(datos).file(falsa)).andExpect(status().isBadRequest());
+        mockMvc.perform(multipart(ruta).file(falsa)).andExpect(status().isBadRequest());
+        assertEquals(0, laminaRepository.count());
+    }
+
+    @Test
+    void swaggerDocumentaAmbosFormatos() throws Exception {
+        mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+        mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/albumes/{albumId}/laminas'].post.requestBody.content['multipart/form-data']").exists())
+                .andExpect(jsonPath("$.paths['/api/albumes/{albumId}/laminas'].post.requestBody.content['application/json']").exists());
+    }
     private Album otroAlbum;
 
     @BeforeEach
